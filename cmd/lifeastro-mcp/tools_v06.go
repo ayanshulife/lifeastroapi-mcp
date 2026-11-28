@@ -572,7 +572,7 @@ type ChandraBalaInput struct {
 func registerMuhurtaChandraBala(s *mcp.Server, c *apiClient) {
 	mcp.AddTool(s, &mcp.Tool{
 		Name:        "muhurta_chandra_bala",
-		Description: "Compute Chandra Bala — the Moon's strength relative to a person's natal Moon sign on a given date. Score 1–6 based on the Moon's position (1st=Janma, 2nd=Sampat, etc.). Used for personal muhurta selection. Use for 'is today good for my Moon sign', 'chandra bala today', 'Moon strength for my rashi'.",
+		Description: "Compute Chandra Bala for a natal Moon sign at a given date and local time. Returns a score of 0, 5 or 10 and an is_good flag. The score uses the transit Moon sign and paksha before planetary Vedha. Use for 'Chandra Bala today', 'Moon strength for my rashi', and personal muhurta checks.",
 		Title:       "Muhurta Chandra Bala",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in ChandraBalaInput) (*mcp.CallToolResult, any, error) {
 		q := url.Values{}

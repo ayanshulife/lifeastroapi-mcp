@@ -417,15 +417,16 @@ func registerWesternProfectionsAnnual(s *mcp.Server, c *apiClient) {
 
 // ZRInput holds birth data for Zodiacal Releasing.
 type ZRInput struct {
-	BirthDate string `json:"birth_date" jsonschema:"birth date in YYYY-MM-DD format"`
-	LotSign   string `json:"lot_sign" jsonschema:"sign of the lot to release from — typically Lot of Fortune or Spirit sign (e.g. cancer, scorpio)"`
-	RefDate   string `json:"ref_date,omitempty" jsonschema:"optional reference date YYYY-MM-DD (defaults to today)"`
+	BirthDate    string `json:"birth_date" jsonschema:"birth date in YYYY-MM-DD format"`
+	LotSign      string `json:"lot_sign" jsonschema:"sign of the lot to release from — typically Lot of Fortune or Spirit sign (e.g. cancer, scorpio)"`
+	RefDate      string `json:"ref_date,omitempty" jsonschema:"optional reference date YYYY-MM-DD (defaults to today)"`
+	IncludeAllL1 bool   `json:"include_all_l1,omitempty" jsonschema:"true to also list every Level 1 period of the life, not only the current one"`
 }
 
 func registerWesternZodiacalReleasing(s *mcp.Server, c *apiClient) {
 	mcp.AddTool(s, &mcp.Tool{
 		Name:        "western_zodiacal_releasing",
-		Description: "Compute Zodiacal Releasing from the Lot of Fortune — the Hellenistic predictive technique assigning planetary periods by releasing from a lot sign through the zodiac. Returns current Level 1 and Level 2 time-lord periods. Use for 'zodiacal releasing', 'Lot of Fortune periods', 'peak periods from Fortune'.",
+		Description: "Compute Zodiacal Releasing from the Lot of Fortune (Valens, Anthologies IV.4-7) — the Hellenistic technique that releases periods sign by sign from the lot. Returns the current Level 1 to Level 4 periods with sign, ruler, dates (start_utc / end_utc), whether the period begins with the Loosing of the Bond (is_lb_peak) and whether its sign is angular from Fortune (is_angular). Durations use 360-day years. Use for 'zodiacal releasing', 'Lot of Fortune periods', 'peak periods from Fortune'.",
 		Title:       "Western Zodiacal Releasing (Fortune)",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in ZRInput) (*mcp.CallToolResult, any, error) {
 		q := url.Values{}
@@ -434,6 +435,9 @@ func registerWesternZodiacalReleasing(s *mcp.Server, c *apiClient) {
 		if in.RefDate != "" {
 			q.Set("ref_date", in.RefDate)
 		}
+		if in.IncludeAllL1 {
+			q.Set("include_all_l1", "true")
+		}
 		return callPassthrough(ctx, c, "/v1/western/zodiacal-releasing/fortune", q)
 	})
 }
@@ -441,20 +445,28 @@ func registerWesternZodiacalReleasing(s *mcp.Server, c *apiClient) {
 // FirdariaInput holds only birth date and optional reference date —
 // Firdaria does not require ascendant sign or geographic coordinates.
 type FirdariaInput struct {
-	BirthDate string `json:"birth_date" jsonschema:"birth date in YYYY-MM-DD format"`
-	RefDate   string `json:"ref_date,omitempty" jsonschema:"optional reference date YYYY-MM-DD (defaults to today)"`
+	BirthDate        string `json:"birth_date" jsonschema:"birth date in YYYY-MM-DD format"`
+	RefDate          string `json:"ref_date,omitempty" jsonschema:"optional reference date YYYY-MM-DD (defaults to today)"`
+	Diurnal          string `json:"diurnal,omitempty" jsonschema:"chart sect: true for a day birth (Sun above the horizon, the default), false for a night birth. Night births follow a different order, so set false for them"`
+	IncludeAllMajors bool   `json:"include_all_majors,omitempty" jsonschema:"true to also list every major period of the life"`
 }
 
 func registerWesternFirdaria(s *mcp.Server, c *apiClient) {
 	mcp.AddTool(s, &mcp.Tool{
 		Name:        "western_firdaria",
-		Description: "Compute Firdaria planetary periods — the Medieval/Persian 75-year planetary time-lord cycle. Each planet rules a period proportional to its Chaldean years. Returns the current major and minor Firdaria lords. Use for 'firdaria periods', 'planetary periods', 'current firdaria lord'.",
+		Description: "Compute Firdaria planetary periods (Abu Ma'shar) — the Persian 75-year time-lord cycle. Day births start with the Sun, night births with the Moon (pass diurnal=false for a night birth); each planetary period divides into seven sub-periods in descending Chaldean order, and the lunar nodes have no sub-lord. Returns the current major and sub lord with dates. Use for 'firdaria periods', 'planetary periods', 'current firdaria lord'.",
 		Title:       "Western Firdaria Periods",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in FirdariaInput) (*mcp.CallToolResult, any, error) {
 		q := url.Values{}
 		q.Set("birth_date", in.BirthDate)
 		if in.RefDate != "" {
 			q.Set("ref_date", in.RefDate)
+		}
+		if in.Diurnal != "" {
+			q.Set("diurnal", in.Diurnal)
+		}
+		if in.IncludeAllMajors {
+			q.Set("include_all_majors", "true")
 		}
 		return callPassthrough(ctx, c, "/v1/western/firdaria", q)
 	})

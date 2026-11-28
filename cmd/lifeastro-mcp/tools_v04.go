@@ -687,13 +687,15 @@ func registerWesternProfectionsDaily(s *mcp.Server, c *apiClient) {
 
 func registerWesternZodiacalReleasingSpirit(s *mcp.Server, c *apiClient) {
 	type Input struct {
-		BirthDate string `json:"birth_date" jsonschema:"birth date YYYY-MM-DD"`
-		RefDate   string `json:"ref_date,omitempty" jsonschema:"optional reference date YYYY-MM-DD (defaults to today)"`
-		LotSign   string `json:"lot_sign" jsonschema:"sign of Lot of Spirit (from western_natal_lots) — sign name or 0-based index 0–11"`
+		BirthDate    string `json:"birth_date" jsonschema:"birth date YYYY-MM-DD"`
+		RefDate      string `json:"ref_date,omitempty" jsonschema:"optional reference date YYYY-MM-DD (defaults to today)"`
+		LotSign      string `json:"lot_sign" jsonschema:"sign of Lot of Spirit (from western_natal_lots) — sign name or 0-based index 0–11"`
+		FortuneSign  string `json:"fortune_sign,omitempty" jsonschema:"optional sign of the Lot of Fortune; when given, is_angular is measured from Fortune as the classical method requires"`
+		IncludeAllL1 bool   `json:"include_all_l1,omitempty" jsonschema:"true to also list every Level 1 period of the life"`
 	}
 	mcp.AddTool(s, &mcp.Tool{
 		Name:        "western_zodiacal_releasing_spirit",
-		Description: "Compute Zodiacal Releasing from the Lot of Spirit — indicates career and achievement periods. Complement to western_zodiacal_releasing (Fortune). Use for 'ZR from Spirit', 'career time lords', 'professional periods in Hellenistic astrology'.",
+		Description: "Compute Zodiacal Releasing from the Lot of Spirit (Valens, Anthologies IV.4-7) — career and achievement periods, Level 1 to Level 4, with the Loosing of the Bond (is_lb_peak). Angularity is counted from the Lot of Fortune, so pass fortune_sign (from western_natal_lots) to get is_angular. Complement to western_zodiacal_releasing (Fortune). Use for 'ZR from Spirit', 'career time lords', 'professional periods in Hellenistic astrology'.",
 		Title:       "Western Zodiacal Releasing from Spirit",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in Input) (*mcp.CallToolResult, any, error) {
 		q := url.Values{}
@@ -702,6 +704,12 @@ func registerWesternZodiacalReleasingSpirit(s *mcp.Server, c *apiClient) {
 			q.Set("ref_date", in.RefDate)
 		}
 		q.Set("lot_sign", in.LotSign)
+		if in.FortuneSign != "" {
+			q.Set("fortune_sign", in.FortuneSign)
+		}
+		if in.IncludeAllL1 {
+			q.Set("include_all_l1", "true")
+		}
 		return callPassthrough(ctx, c, "/v1/western/zodiacal-releasing/spirit", q)
 	})
 }
