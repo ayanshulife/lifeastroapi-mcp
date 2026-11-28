@@ -270,7 +270,7 @@ make fmt vet
 make build
 
 # Cross-compile for all release platforms
-make build-all VERSION=1.1.0
+make build-all VERSION=1.1.1
 
 # Call every tool against the real API (needs a key; spends credits).
 # Reports cost 500-8000 credits each, so they are skipped unless asked for.
@@ -283,7 +283,7 @@ LIFEASTRO_API_KEY=dv_live_... LIFEASTRO_LIVE_LOCALE=gu make live
 
 ## Roadmap
 
-- **v1.1 (current):** Local stdio MCP server, 332 tools, 200 of them answer in 10 languages; adds Ashtottari dasha, Jaimini arudha padas, Upapada and argala, and six muhurta tools (vahan, bhoomi pujan, upanayan, annaprashan, vidyarambh, karnavedha)
+- **v1.1 (current, 1.1.1):** Local stdio MCP server, 332 tools, 200 of them answer in 10 languages; adds Ashtottari dasha, Jaimini arudha padas, Upapada and argala, and six muhurta tools (vahan, bhoomi pujan, upanayan, annaprashan, vidyarambh, karnavedha)
 - **v1.0:** Stable tool surface; semantic versioning from here on
 - **Remote HTTP MCP (separate project):** Hosted MCP endpoint at `mcp.lifeastroapi.com` for ChatGPT and web/mobile MCP clients — tracked separately from this repo
 

@@ -589,7 +589,7 @@ func registerMuhurtaChandraBala(s *mcp.Server, c *apiClient) {
 func registerMuhurtaGrahaPravesh(s *mcp.Server, c *apiClient) {
 	addLocalizedTool(s, &mcp.Tool{
 		Name:        "muhurta_graha_pravesh",
-		Description: "Score how auspicious a specific date (and optional time) is for a housewarming (griha pravesh) at a location — returns a 0-100 score, a grade, and the factor breakdown. prohibited_by lists the classical prohibitions that apply (Guru or Shukra asta, adhika masa); when it is not empty the grade is inauspicious and is_acceptable is false whatever the score. Evaluates ONE date per call; to search a range use muhurta_best_time with purpose=graha_pravesh. Use for 'is this date good for griha pravesh', 'housewarming muhurta check'.",
+		Description: "Score how auspicious a specific date (and optional time) is for a housewarming (griha pravesh) at a location — returns a 0-100 score, a grade, and the factor breakdown. prohibited_by lists the classical prohibitions that apply (an unsuitable tithi or nakshatra, ayana, Guru or Shukra asta, adhika masa, Bhadra, Vyatipata or Vaidhriti yoga); when it is not empty the grade is inauspicious and is_acceptable is false whatever the score. Evaluates ONE date per call; to search a range use muhurta_best_time with purpose=graha_pravesh. Use for 'is this date good for griha pravesh', 'housewarming muhurta check'.",
 		Title:       "Griha Pravesh Muhurta",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in MuhurtaDateInput) (*mcp.CallToolResult, any, error) {
 		return callPassthrough(ctx, c, "/v1/muhurta/graha-pravesh", in.toQuery())
@@ -599,7 +599,7 @@ func registerMuhurtaGrahaPravesh(s *mcp.Server, c *apiClient) {
 func registerMuhurtaPanchakaRahita(s *mcp.Server, c *apiClient) {
 	addLocalizedTool(s, &mcp.Tool{
 		Name:        "muhurta_panchaka_rahita",
-		Description: "Check whether a specific date (and optional time) is free of Panchaka dosha (panchaka rahita) — the classical test applied before any important undertaking. Evaluates ONE date per call. Use for 'is this time panchaka rahita', 'panchaka check for a muhurta'.",
+		Description: "Check whether a specific date (and optional time) is free of Panchaka dosha (panchaka rahita) — the Moon in Aquarius or Pisces (second half of Dhanishtha to the end of Revati). Panchaka restricts a few acts, travel to the South among them; it is not a general prohibition on every undertaking. Evaluates ONE date per call. Use for 'is this time panchaka rahita', 'panchaka check for a muhurta'.",
 		Title:       "Panchaka Rahita (Panchaka-Free Windows)",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in MuhurtaDateInput) (*mcp.CallToolResult, any, error) {
 		return callPassthrough(ctx, c, "/v1/muhurta/panchaka-rahita", in.toQuery())

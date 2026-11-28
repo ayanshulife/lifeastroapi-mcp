@@ -180,7 +180,7 @@ type MuhurtaAnnaprashanInput struct {
 func registerMuhurtaVahan(s *mcp.Server, c *apiClient) {
 	addLocalizedTool(s, &mcp.Tool{
 		Name:        "muhurta_vahan",
-		Description: "Score how auspicious a specific date (and optional time) is for buying a vehicle or using it for the first time (vahan) at a location — returns a 0-100 score, a grade, and the factor breakdown (tithi, vara, nakshatra, Rahu Kaal, Yamaganda, Durmuhurta, Bhadra)." + prohibitedNote("Bhadra") + " Evaluates ONE date per call; to search a range use muhurta_best_time with purpose=vahan. Use for 'is this a good day to buy a car', 'vehicle purchase muhurta', 'bike delivery date check'.",
+		Description: "Score how auspicious a specific date (and optional time) is for buying a vehicle or using it for the first time (vahan) at a location — returns a 0-100 score, a grade, and the factor breakdown (tithi, vara, nakshatra, Rahu Kaal, Yamaganda, Durmuhurta, Bhadra)." + prohibitedNote("Bhadra, Vyatipata or Vaidhriti yoga") + " Evaluates ONE date per call; to search a range use muhurta_best_time with purpose=vahan. Use for 'is this a good day to buy a car', 'vehicle purchase muhurta', 'bike delivery date check'.",
 		Title:       "Vahan (Vehicle) Muhurta",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in MuhurtaDateInput) (*mcp.CallToolResult, any, error) {
 		return callPassthrough(ctx, c, "/v1/muhurta/vahan", in.toQuery())
@@ -190,7 +190,7 @@ func registerMuhurtaVahan(s *mcp.Server, c *apiClient) {
 func registerMuhurtaBhoomiPujan(s *mcp.Server, c *apiClient) {
 	addLocalizedTool(s, &mcp.Tool{
 		Name:        "muhurta_bhoomi_pujan",
-		Description: "Score how auspicious a specific date (and optional time) is for bhoomi pujan (ground-breaking or laying a foundation) at a location — returns a 0-100 score, a grade, the factor breakdown (tithi, vara, nakshatra, solar month, paksha, Rahu Kaal, Yamaganda, Durmuhurta, Bhadra, Guru/Shukra asta, adhika masa), and an informational direction block for that solar month (the corner the Rahu head faces and the corner where digging starts)." + prohibitedNote("Bhadra, Guru or Shukra asta, adhika masa") + " Evaluates ONE date per call; to search a range use muhurta_best_time with purpose=bhoomi_pujan. Use for 'bhoomi pujan date', 'foundation stone muhurta', 'which corner to start digging'.",
+		Description: "Score how auspicious a specific date (and optional time) is for bhoomi pujan (ground-breaking or laying a foundation) at a location — returns a 0-100 score, a grade, the factor breakdown (tithi, vara, nakshatra, solar month, paksha, Rahu Kaal, Yamaganda, Durmuhurta, Bhadra, Guru/Shukra asta, adhika masa), and an informational direction block for that solar month (the corner the Rahu head faces and the corner where digging starts)." + prohibitedNote("an unsuitable tithi or nakshatra, Bhadra, Guru or Shukra asta, adhika masa, Vyatipata or Vaidhriti yoga") + " Evaluates ONE date per call; to search a range use muhurta_best_time with purpose=bhoomi_pujan. Use for 'bhoomi pujan date', 'foundation stone muhurta', 'which corner to start digging'.",
 		Title:       "Bhoomi Pujan Muhurta",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in MuhurtaDateInput) (*mcp.CallToolResult, any, error) {
 		return callPassthrough(ctx, c, "/v1/muhurta/bhoomi-pujan", in.toQuery())
@@ -200,7 +200,7 @@ func registerMuhurtaBhoomiPujan(s *mcp.Server, c *apiClient) {
 func registerMuhurtaUpanayan(s *mcp.Server, c *apiClient) {
 	addLocalizedTool(s, &mcp.Tool{
 		Name:        "muhurta_upanayan",
-		Description: "Score how auspicious a specific date (and optional time) is for the upanayan (sacred thread, janeu) ceremony at a location — returns a 0-100 score, a grade, and the factor breakdown (tithi, vara, nakshatra, Uttarayana or Dakshinayana, part of the day, Guru/Shukra asta, Rahu Kaal, Yamaganda, Durmuhurta, Bhadra, adhika masa)." + prohibitedNote("Guru or Shukra asta, adhika masa, Dakshinayana, Bhadra") + sanskarNotesNote + " Evaluates ONE date per call. Use for 'is this date good for janeu', 'upanayan muhurta check', 'sacred thread ceremony date'.",
+		Description: "Score how auspicious a specific date (and optional time) is for the upanayan (sacred thread, janeu) ceremony at a location — returns a 0-100 score, a grade, and the factor breakdown (tithi, vara, nakshatra, Uttarayana or Dakshinayana, part of the day, Guru/Shukra asta, Rahu Kaal, Yamaganda, Durmuhurta, Bhadra, adhika masa)." + prohibitedNote("an unsuitable tithi or nakshatra, Guru or Shukra asta, adhika masa, Dakshinayana, Bhadra, Vyatipata or Vaidhriti yoga") + sanskarNotesNote + " Evaluates ONE date per call. Use for 'is this date good for janeu', 'upanayan muhurta check', 'sacred thread ceremony date'.",
 		Title:       "Upanayan Muhurta",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in MuhurtaDateInput) (*mcp.CallToolResult, any, error) {
 		return callPassthrough(ctx, c, "/v1/muhurta/upanayan", in.toQuery())
@@ -210,7 +210,7 @@ func registerMuhurtaUpanayan(s *mcp.Server, c *apiClient) {
 func registerMuhurtaAnnaprashan(s *mcp.Server, c *apiClient) {
 	addLocalizedTool(s, &mcp.Tool{
 		Name:        "muhurta_annaprashan",
-		Description: "Score how auspicious a specific date (and optional time) is for a baby's annaprashan (first solid food) at a location — returns a 0-100 score, a grade, and the factor breakdown (tithi, vara, nakshatra, paksha, Rahu Kaal, Yamaganda, Durmuhurta, Bhadra)." + prohibitedNote("Bhadra") + sanskarNotesNote + " With the child's birth_date and sex a note gives the running month and the months tradition names for a boy or a girl. Evaluates ONE date per call. Use for 'annaprashan date for my son', 'first rice feeding muhurta', 'is this day good for annaprashan'.",
+		Description: "Score how auspicious a specific date (and optional time) is for a baby's annaprashan (first solid food) at a location — returns a 0-100 score, a grade, and the factor breakdown (tithi, vara, nakshatra, paksha, Rahu Kaal, Yamaganda, Durmuhurta, Bhadra)." + prohibitedNote("an unsuitable tithi or nakshatra, Bhadra, Vyatipata or Vaidhriti yoga") + sanskarNotesNote + " With the child's birth_date and sex a note gives the running month and the months tradition names for a boy or a girl. Evaluates ONE date per call. Use for 'annaprashan date for my son', 'first rice feeding muhurta', 'is this day good for annaprashan'.",
 		Title:       "Annaprashan Muhurta",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in MuhurtaAnnaprashanInput) (*mcp.CallToolResult, any, error) {
 		q := in.MuhurtaChildInput.toQuery()
@@ -222,7 +222,7 @@ func registerMuhurtaAnnaprashan(s *mcp.Server, c *apiClient) {
 func registerMuhurtaVidyarambh(s *mcp.Server, c *apiClient) {
 	addLocalizedTool(s, &mcp.Tool{
 		Name:        "muhurta_vidyarambh",
-		Description: "Score how auspicious a specific date (and optional time) is for vidyarambh (a child's first letters, aksharabhyasam, start of learning) at a location — returns a 0-100 score, a grade, and the factor breakdown (tithi, vara, nakshatra, the Sun's course, Rahu Kaal, Yamaganda, Durmuhurta, Bhadra, adhika masa)." + prohibitedNote("adhika masa, Bhadra") + sanskarNotesNote + " With the child's birth_date a note gives the running year. Evaluates ONE date per call. Use for 'vidyarambh muhurta', 'aksharabhyasam date', 'good day to start my child's education'.",
+		Description: "Score how auspicious a specific date (and optional time) is for vidyarambh (a child's first letters, aksharabhyasam, start of learning) at a location — returns a 0-100 score, a grade, and the factor breakdown (tithi, vara, nakshatra, the Sun's course, Rahu Kaal, Yamaganda, Durmuhurta, Bhadra, adhika masa)." + prohibitedNote("an unsuitable tithi or nakshatra, adhika masa, Bhadra, Vyatipata or Vaidhriti yoga") + sanskarNotesNote + " With the child's birth_date a note gives the running year. Evaluates ONE date per call. Use for 'vidyarambh muhurta', 'aksharabhyasam date', 'good day to start my child's education'.",
 		Title:       "Vidyarambh Muhurta",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in MuhurtaChildInput) (*mcp.CallToolResult, any, error) {
 		return callPassthrough(ctx, c, "/v1/muhurta/vidyarambh", in.toQuery())
@@ -232,7 +232,7 @@ func registerMuhurtaVidyarambh(s *mcp.Server, c *apiClient) {
 func registerMuhurtaKarnavedha(s *mcp.Server, c *apiClient) {
 	addLocalizedTool(s, &mcp.Tool{
 		Name:        "muhurta_karnavedha",
-		Description: "Score how auspicious a specific date (and optional time) is for karnavedha (the ear-piercing ceremony) at a location — returns a 0-100 score, a grade, and the factor breakdown (tithi, vara, nakshatra, solar month, Hari Shayana, Guru/Shukra asta, Rahu Kaal, Yamaganda, Durmuhurta, Bhadra, adhika masa)." + prohibitedNote("Guru or Shukra asta, adhika masa, Hari Shayana, Bhadra") + sanskarNotesNote + " With the child's birth_date a note gives the running day, month and year. Evaluates ONE date per call. Use for 'ear piercing muhurta', 'karnavedha date check', 'is this day good for ear piercing'.",
+		Description: "Score how auspicious a specific date (and optional time) is for karnavedha (the ear-piercing ceremony) at a location — returns a 0-100 score, a grade, and the factor breakdown (tithi, vara, nakshatra, solar month, Hari Shayana, Guru/Shukra asta, Rahu Kaal, Yamaganda, Durmuhurta, Bhadra, adhika masa)." + prohibitedNote("an unsuitable tithi or nakshatra, Guru or Shukra asta, adhika masa, Hari Shayana, Bhadra, Vyatipata or Vaidhriti yoga") + sanskarNotesNote + " With the child's birth_date a note gives the running day, month and year. Evaluates ONE date per call. Use for 'ear piercing muhurta', 'karnavedha date check', 'is this day good for ear piercing'.",
 		Title:       "Karnavedha Muhurta",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in MuhurtaChildInput) (*mcp.CallToolResult, any, error) {
 		return callPassthrough(ctx, c, "/v1/muhurta/karnavedha", in.toQuery())
