@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/url"
+	"reflect"
 	"strings"
 
 	"github.com/google/jsonschema-go/jsonschema"
@@ -41,6 +42,13 @@ const (
 
 type localeKey struct{}
 
+// inputSchemaOptions gives the input types that need more than a
+// description, such as a fixed set of values, their schema. A field's
+// jsonschema tag still becomes its description.
+var inputSchemaOptions = &jsonschema.ForOptions{TypeSchemas: map[reflect.Type]*jsonschema.Schema{
+	reflect.TypeFor[chartReference](): {Type: "string", Enum: []any{"lagna", "moon", "sun", "karakamsha"}},
+}}
+
 // localeFromContext returns the `locale` argument of the running tool call,
 // or "" when the tool has none or the assistant did not set it.
 func localeFromContext(ctx context.Context) string {
@@ -76,7 +84,7 @@ func withLocale(ctx context.Context, q url.Values) url.Values {
 //
 // The input struct must not have a `lang` or `locale` field of its own.
 func addLocalizedTool[In any](s *mcp.Server, t *mcp.Tool, h mcp.ToolHandlerFor[In, any]) {
-	schema, err := jsonschema.For[In](nil)
+	schema, err := jsonschema.For[In](inputSchemaOptions)
 	if err != nil {
 		panic(fmt.Sprintf("tool %s: input schema: %v", t.Name, err))
 	}

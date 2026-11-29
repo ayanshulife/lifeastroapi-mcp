@@ -179,7 +179,7 @@ func registerChartHouses(s *mcp.Server, c *apiClient) {
 func registerChartAspects(s *mcp.Server, c *apiClient) {
 	addLocalizedTool(s, &mcp.Tool{
 		Name:        "chart_aspects",
-		Description: "Get all Vedic graha drishti (planetary aspects) on a birth chart — full + special aspects of Mars/Jupiter/Saturn/Rahu/Ketu, plus the 7th-house aspect of every planet. Use for 'who aspects my Sun', 'planet aspects in my chart'.",
+		Description: "Get all Vedic graha drishti (planetary aspects) on a birth chart — full + special aspects of Mars/Jupiter/Saturn/Rahu/Ketu, plus the 7th-house aspect of every planet. Also returns planet_aspects: the sphuta drishti (BPHS ch. 26) of each graha Sun to Saturn on every other planet, Rahu and Ketu included as aspected, with angle in degrees, virupa (0-60) and strength_pct. Use for 'who aspects my Sun', 'planet aspects in my chart', 'how strong is Saturn's aspect on my Moon'.",
 		Title:       "Birth Chart Aspects",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in BirthInput) (*mcp.CallToolResult, any, error) {
 		return callPassthrough(ctx, c, "/v1/chart/aspects", in.toQuery())
@@ -202,16 +202,36 @@ func registerChartDignity(s *mcp.Server, c *apiClient) {
 type DivisionalChartInput struct {
 	BirthInput
 	Varga string `json:"varga" jsonschema:"divisional chart name or divisor — 'D9' / 'navamsa' (marriage), 'D10' / 'dashamsa' (career), 'D7' / 'saptamsa' (children), 'D2' / 'hora' (wealth), 'D3' (siblings), 'D12' / 'dwadashamsa' (parents), 'D16', 'D20', 'D24', 'D27', 'D30' / 'trimshamsa' (misfortunes), 'D40', 'D45', 'D60'"`
+	ChartReferenceInput
+}
+
+// chartReference is the sign a divisional chart counts as house 1. Its
+// input schema is an enum of lagna, moon, sun and karakamsha (see
+// inputSchemaOptions).
+type chartReference string
+
+// ChartReferenceInput is the optional `reference` input of chart_divisional
+// and chart_navamsa, sent as ?reference= only when set.
+type ChartReferenceInput struct {
+	Reference chartReference `json:"reference,omitempty" jsonschema:"optional sign counted as house 1: lagna (default), moon (Chandra kundli), sun (Surya kundli) or karakamsha (the Atmakaraka's navamsa sign; the Karakamsha chakra with D1, Swamsha with D9). The response adds reference_sign, lagna_house and, for karakamsha, atmakaraka"`
+}
+
+// addTo sets ?reference= on q when the assistant passed one.
+func (r ChartReferenceInput) addTo(q url.Values) url.Values {
+	if r.Reference != "" {
+		q.Set("reference", string(r.Reference))
+	}
+	return q
 }
 
 func registerChartDivisional(s *mcp.Server, c *apiClient) {
 	addLocalizedTool(s, &mcp.Tool{
 		Name:        "chart_divisional",
-		Description: "Compute any divisional chart (varga) from D1 to D60 — for marriage (D9), career (D10), children (D7), wealth (D2), parents (D12), misfortunes (D30), and the rest of the classical 16. Returns divisional lagna and each planet's divisional sign + house. Use 'chart_navamsa' for the dedicated D9 entry point if a separate marriage tool is needed; this is the general-purpose varga endpoint.",
+		Description: "Compute any divisional chart (varga) from D1 to D60 — for marriage (D9), career (D10), children (D7), wealth (D2), parents (D12), misfortunes (D30), and the rest of the classical 16. Returns divisional lagna and each planet's divisional sign, house and dignity (exalted / debilitated / own_sign / friend / neutral / enemy; D1 also mool_trikona), plus is_retro, is_combust and is_vargottama for marking the chart. Pass reference=moon, sun or karakamsha to draw it from the Moon (Chandra kundli), the Sun (Surya kundli) or the Karakamsha (D1: Karakamsha chakra, D9: Swamsha). Use 'chart_navamsa' for the dedicated D9 entry point if a separate marriage tool is needed; this is the general-purpose varga endpoint.",
 		Title:       "Divisional Chart (Any Varga)",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in DivisionalChartInput) (*mcp.CallToolResult, any, error) {
 		path := "/v1/chart/divisional/" + in.Varga
-		return callPassthrough(ctx, c, path, in.BirthInput.toQuery())
+		return callPassthrough(ctx, c, path, in.ChartReferenceInput.addTo(in.BirthInput.toQuery()))
 	})
 }
 

@@ -276,13 +276,19 @@ func registerChartPlanets(s *mcp.Server, c *apiClient) {
 // 4. /v1/chart/divisional/D9 — Navamsa
 // =====================================================================
 
+// NavamsaInput is the birth data plus the optional chart reference.
+type NavamsaInput struct {
+	BirthInput
+	ChartReferenceInput
+}
+
 func registerChartNavamsa(s *mcp.Server, c *apiClient) {
 	addLocalizedTool(s, &mcp.Tool{
 		Name:        "chart_navamsa",
-		Description: "Compute the Navamsa (D9) divisional chart, used in Vedic astrology for marriage, dharma, and the inner spouse. Returns Navamsa lagna and each planet's Navamsa sign + house. Use for 'show my Navamsa', 'D9 chart', 'marriage chart'.",
+		Description: "Compute the Navamsa (D9) divisional chart, used in Vedic astrology for marriage, dharma, and the inner spouse. Returns Navamsa lagna and each planet's Navamsa sign, house, dignity and is_retro / is_combust / is_vargottama. Pass reference=karakamsha for the Swamsha chart (houses from the Atmakaraka's navamsa sign), or moon / sun to count from the Moon or Sun. Use for 'show my Navamsa', 'D9 chart', 'marriage chart', 'Swamsha'.",
 		Title:       "Navamsa (D9) Divisional Chart",
-	}, func(ctx context.Context, _ *mcp.CallToolRequest, in BirthInput) (*mcp.CallToolResult, any, error) {
-		return callPassthrough(ctx, c, "/v1/chart/divisional/D9", in.toQuery())
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, in NavamsaInput) (*mcp.CallToolResult, any, error) {
+		return callPassthrough(ctx, c, "/v1/chart/divisional/D9", in.ChartReferenceInput.addTo(in.BirthInput.toQuery()))
 	})
 }
 

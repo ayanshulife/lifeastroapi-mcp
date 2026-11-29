@@ -28,30 +28,30 @@
 #    artifacts via `url` + `sha256`.
 
 class LifeastroMcp < Formula
-  desc "LifeAstroAPI MCP server — 320 Vedic + Western astrology tools for Claude Desktop, Cursor, Continue"
+  desc "LifeAstroAPI MCP server — 332 Vedic + Western astrology tools for Claude Desktop, Cursor, Continue"
   homepage "https://github.com/ayanshulife/lifeastroapi-mcp"
-  version "1.0.0"
+  version "1.2.0"
   license "MIT"
 
   on_macos do
     on_arm do
       url "https://github.com/ayanshulife/lifeastroapi-mcp/releases/download/v#{version}/lifeastro-mcp-darwin-arm64"
-      sha256 "e404feeae298e1cf66476f8102ded5a8d53b7170eed27f9f9659d603520a8a28"
+      sha256 "38d9f58ce82a0cdfb9f5c5ca7c0b1e5902bfde1649d7380f17de0824fd7cbcee"
     end
     on_intel do
       url "https://github.com/ayanshulife/lifeastroapi-mcp/releases/download/v#{version}/lifeastro-mcp-darwin-amd64"
-      sha256 "3907e064a463b5d9ccd8cc57095712aaf4f2fc5ec1a1980f2be7e4c798731149"
+      sha256 "c6e2152c880e47a6288e7a284ea518a5181ad2ddf58cd480f9d89a3323e44ad5"
     end
   end
 
   on_linux do
     on_arm do
       url "https://github.com/ayanshulife/lifeastroapi-mcp/releases/download/v#{version}/lifeastro-mcp-linux-arm64"
-      sha256 "2b050c15afbd67118199edee3045f062384c40ffd61ddc11dcdddfb32b6b8afc"
+      sha256 "0bd3b3da1d39d1b73602ca58911ecdef1e562f29d5d9775d8841179c6b4d20a9"
     end
     on_intel do
       url "https://github.com/ayanshulife/lifeastroapi-mcp/releases/download/v#{version}/lifeastro-mcp-linux-amd64"
-      sha256 "a95a9d5fcc05da29794df018c3fd124d47a81912f70171b917209a43f92e3c37"
+      sha256 "15fdb9af639804379f6ebf1b1a08315b79788b9707be49ba3dadf5c719b04f43"
     end
   end
 

@@ -707,6 +707,84 @@ func TestTool_ChartDivisional_AcceptsLongName(t *testing.T) {
 	}
 }
 
+// `reference` reaches the API only when set, on both divisional tools, and
+// the schema offers exactly the four values the API accepts.
+func TestTool_ChartDivisional_Reference(t *testing.T) {
+	t.Parallel()
+	birth := map[string]any{"lat": 19.076, "lon": 72.8777, "date": "1990-01-15", "time": "10:30", "tz": "Asia/Kolkata"}
+	for _, tc := range []struct {
+		tool  string
+		extra map[string]any
+	}{
+		{"chart_divisional", map[string]any{"varga": "D1"}},
+		{"chart_navamsa", nil},
+	} {
+		for _, ref := range []string{"", "karakamsha"} {
+			args := map[string]any{}
+			for k, v := range birth {
+				args[k] = v
+			}
+			for k, v := range tc.extra {
+				args[k] = v
+			}
+			if ref != "" {
+				args["reference"] = ref
+			}
+			session, log := newTestServer(t, 200, `{}`)
+			if res := callTool(t, session, tc.tool, args); res.IsError {
+				t.Fatalf("%s: tool returned error: %s", tc.tool, firstText(t, res))
+			}
+			q := log.queries[0]
+			if got := q.Get("reference"); got != ref || (ref == "") == q.Has("reference") {
+				t.Errorf("%s reference=%q: upstream reference = %q (present %v)", tc.tool, ref, got, q.Has("reference"))
+			}
+		}
+	}
+
+	session, _ := newTestServer(t, 200, `{}`)
+	out, err := session.ListTools(t.Context(), &mcp.ListToolsParams{})
+	if err != nil {
+		t.Fatalf("list tools: %v", err)
+	}
+	for _, tl := range out.Tools {
+		if tl.Name != "chart_divisional" && tl.Name != "chart_navamsa" {
+			continue
+		}
+		raw, _ := json.Marshal(tl.InputSchema)
+		var sc struct {
+			Properties map[string]struct {
+				Enum        []string `json:"enum"`
+				Description string   `json:"description"`
+			} `json:"properties"`
+			Required []string `json:"required"`
+		}
+		if err := json.Unmarshal(raw, &sc); err != nil {
+			t.Fatalf("%s: decode schema: %v", tl.Name, err)
+		}
+		p := sc.Properties["reference"]
+		if strings.Join(p.Enum, ",") != "lagna,moon,sun,karakamsha" || p.Description == "" {
+			t.Errorf("%s: reference schema = %+v", tl.Name, p)
+		}
+		for _, r := range sc.Required {
+			if r == "reference" {
+				t.Errorf("%s: reference must be optional", tl.Name)
+			}
+		}
+	}
+
+	// A value outside the enum is rejected before any API call.
+	session, log := newTestServer(t, 200, `{}`)
+	res, err := session.CallTool(t.Context(), &mcp.CallToolParams{Name: "chart_navamsa", Arguments: map[string]any{
+		"lat": 19.076, "lon": 72.8777, "date": "1990-01-15", "time": "10:30", "tz": "Asia/Kolkata", "reference": "venus",
+	}})
+	if err == nil && !res.IsError {
+		t.Error("reference=venus: want an error")
+	}
+	if len(log.paths) != 0 {
+		t.Errorf("reference=venus: upstream called %v", log.paths)
+	}
+}
+
 func TestTool_MuhurtaVivah_ScoresOneDate(t *testing.T) {
 	t.Parallel()
 	session, log := newTestServer(t, 200, `{"result":{"score":81}}`)
