@@ -1117,7 +1117,9 @@ func TestV12DataTools_QueryMapping(t *testing.T) {
 		absent     []string
 	}{
 		{"chart_kundli_facts", "/v1/chart/kundli-facts", with(birth, map[string]any{"vargas": "D9,D10", "include": "all", "gender": "Male"}),
-			map[string]string{"date": "1990-01-15", "time": "10:30", "lat": "19.076", "vargas": "D9,D10", "include": "all", "gender": "male"}, []string{"birth.date"}},
+			map[string]string{"date": "1990-01-15", "time": "10:30", "lat": "19.076", "vargas": "D9,D10", "include": "all", "gender": "male"}, []string{"birth.date", "reference"}},
+		{"chart_kundli_facts", "/v1/chart/kundli-facts", with(birth, map[string]any{"vargas": "D9,D10", "include": "varga_charts", "reference": "moon"}),
+			map[string]string{"vargas": "D9,D10", "include": "varga_charts", "reference": "moon"}, nil},
 		{"chart_yogas", "/v1/chart/yogas", with(birth, map[string]any{"all": true}),
 			map[string]string{"date": "1990-01-15", "all": "true"}, []string{"gender"}},
 		{"chart_doshas", "/v1/chart/doshas", birth,

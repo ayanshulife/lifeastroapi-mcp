@@ -64,20 +64,22 @@ func setTrueIf(q url.Values, key string, v bool) {
 
 type ChartKundliFactsInput struct {
 	BirthInput
-	Vargas  string `json:"vargas,omitempty" jsonschema:"optional comma list of divisional charts for planets[].varga, e.g. D9,D10 (D2..D60; default D9; at most 16; D1 is not allowed)"`
-	Include string `json:"include,omitempty" jsonschema:"optional comma list of sections: shadbala, bhavabala, ashtakvarga, aspects, avastha, karakas, avakhada, yogas, or all (default: everything except yogas)"`
-	Gender  string `json:"gender,omitempty" jsonschema:"optional male or female; only narrows the Mahabhagya yoga when yogas are included"`
+	Vargas    string `json:"vargas,omitempty" jsonschema:"optional comma list of divisional charts for planets[].varga, e.g. D9,D10 (D2..D60; default D9; at most 16; D1 is not allowed)"`
+	Include   string `json:"include,omitempty" jsonschema:"optional comma list of sections: shadbala, bhavabala, ashtakvarga, aspects, avastha, karakas, avakhada, yogas, varga_charts, or all (default excludes yogas and varga_charts; name varga_charts explicitly)"`
+	Reference string `json:"reference,omitempty" jsonschema:"house reference for include=varga_charts: lagna (default), moon, sun, or karakamsha"`
+	Gender    string `json:"gender,omitempty" jsonschema:"optional male or female; only narrows the Mahabhagya yoga when yogas are included"`
 }
 
 func registerChartKundliFacts(s *mcp.Server, c *apiClient) {
 	addLocalizedTool(s, &mcp.Tool{
 		Name:        "chart_kundli_facts",
-		Description: "Get the whole Vedic birth chart as structured data in one call (50 credits): lagna; every graha with sign, degree, house, nakshatra, pada, retrograde, combust, dignity, neecha bhanga, vargottama, houses it rules, shadbala, avastha and divisional placements; every house with sign, lord, SAV bindus, bhava bala, occupants and aspecting grahas; Jaimini chara karakas; avakhada. include=yogas also adds the yoga and dosha items. Best single tool when you need to reason about a chart yourself. Use for 'analyse my kundli', 'which planets are strong in my chart', 'full chart data'." + idsNote,
+		Description: "Get the whole Vedic birth chart as structured data in one call (50 credits): lagna; every graha with sign, degree, house, nakshatra, pada, retrograde, combust, dignity, neecha bhanga, vargottama, houses it rules, shadbala, avastha and divisional placements; every house with sign, lord, SAV bindus, bhava bala, occupants and aspecting grahas; Jaimini chara karakas; avakhada. Use include=varga_charts with vargas=D9,D10 for complete divisional charts. Set reference to choose their house reference. include=yogas also adds the yoga and dosha items. Best single tool when you need to reason about a chart yourself. Use for 'analyse my kundli', 'which planets are strong in my chart', 'full chart data'." + idsNote,
 		Title:       "Kundli Facts (Full Chart Data)",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in ChartKundliFactsInput) (*mcp.CallToolResult, any, error) {
 		q := in.BirthInput.toQuery()
 		setIf(q, "vargas", in.Vargas)
 		setIf(q, "include", in.Include)
+		setIf(q, "reference", in.Reference)
 		setIf(q, "gender", strings.ToLower(in.Gender))
 		return callPassthrough(ctx, c, "/v1/chart/kundli-facts", q)
 	})
